@@ -24,9 +24,14 @@
     ].join('\n');
   }
 
+  // The session that answers: the visitor's account, or TensorPass's free answers while there is none.
+  function sessionOf(state) {
+    return state?.status === 'connected' ? state.session : state?.free?.session ?? null;
+  }
+
   function render() {
     const state = client?.state ?? { status: 'offline' };
-    const known = words[state.status] ?? words.error;
+    const known = state.free?.session ? words.free : words[state.status] ?? words.error;
     $('ai-status').textContent = text(known) + (state.status === 'connected' ? state.providerName : '');
     const buttons = [];
     if (state.status === 'noWallet') {
@@ -41,10 +46,11 @@
       button.onclick = () => client.connect().catch(showFailure);
       buttons.push(button);
     }
-    const reason = errors.find(({ code }) => code === state.code);
+    const reason = errors.find(({ code }) => code === (state.code ?? state.free?.ended));
     if (reason) buttons.push(errorCard(reason));
     $('ai-connect').replaceChildren(...buttons);
-    $('ai-form').hidden = state.status !== 'connected';
+    $('ai-form').hidden = !sessionOf(state);
+    $('ai-privacy').textContent = text(state.free?.session ? ui.aiFreePrivacy : ui.aiPrivacy);
   }
 
   function showFailure() {
@@ -74,7 +80,7 @@
     const asked = { role: 'user', content: question };
     try {
       const added = await sdk.runConversation({
-        session: client.state.session,
+        session: sessionOf(client.state),
         messages: [{ role: 'system', content: instructions() }, ...history, asked],
         signal: controller.signal,
         onText: (piece) => {
@@ -103,7 +109,7 @@
   $('ai-form').onsubmit = (event) => {
     event.preventDefault();
     const question = $('ai-question').value.trim();
-    if (!question || running || client?.state.status !== 'connected') return;
+    if (!question || running || !sessionOf(client?.state)) return;
     $('ai-question').value = '';
     ask(question);
   };

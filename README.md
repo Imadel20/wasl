@@ -19,7 +19,7 @@ A visitor who meets `site_daily_limit` or an approval window that never opens ne
 | Fix it step by step | Two questions lead to the right guide |
 | Understand an error | A pasted message or code, in Arabic or English, explained with its fix. All 35 failure codes of AI Connect 0.1.27 are covered |
 | Contact support | A structured message in English, blocked while it seems to hold a key or a password. Nothing is sent automatically |
-| Assistant | Answers from the guides on the visitor's own AI account, through AI Connect |
+| Assistant | Answers from the guides, free at first and then on the visitor's own AI account, through AI Connect |
 
 It also has a dark theme, keyboard access and a phone layout.
 
@@ -27,11 +27,13 @@ It also has a dark theme, keyboard access and a phone layout.
 
 `js/assistant.js` holds the whole integration:
 
-- `AiConnect` with every connection state, including the web account sign-in for visitors without the wallet
+- `AiConnect` with every connection state, including TensorPass's free answers and the web account sign-in for visitors without the wallet
 - `runConversation` with a streamed answer, a Stop button and the last messages as context
 - `failureCodeOf`, so a failed answer shows its cause and its fix instead of a generic error
 
 ## Try it
+
+Live: https://imadel20.github.io/wasl/
 
 Open `index.html`. Everything except the assistant works without a server or an installation.
 

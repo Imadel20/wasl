@@ -37,12 +37,12 @@ Live: https://imadel20.github.io/wasl/
 
 Open `index.html`. Everything except the assistant works without a server or an installation.
 
-To turn the assistant on:
+To run the assistant on your machine:
 
 1. Run `npm install`, then `npm run build`.
-2. Run `npx @tensorpass/aiconnect site-key YOUR_DOMAIN` and sign in to TensorPass.
-3. Put the public site key in `js/config.js`. Never put a provider API key there.
-4. Run `npm start` and open http://localhost:8080.
+2. Run `npm start` and open http://localhost:8080.
+
+`js/config.js` holds the public site key of imadel20.github.io, which also works on localhost. For another domain, get a key with `npx @tensorpass/aiconnect site-key YOUR_DOMAIN`. Never put a provider API key in that file.
 
 ## Publish
 

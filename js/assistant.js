@@ -17,7 +17,7 @@
     const codes = errors.map((error) => `${error.code}: ${text(error.cause)} ${text(error.fix)}`);
     return [
       `You are the help assistant of Wasl, an independent guide for TensorPass users. Answer in ${language() ? 'English' : 'Arabic'}.`,
-      'Use only the notes below. Keep answers short, as numbered steps when there are several.',
+      'Use only the notes below. Keep answers short, as numbered steps when there are several. Write plain text, without Markdown.',
       'When the notes do not cover the question, say so and point to https://tensorpass.app/help.',
       'Never ask for passwords, verification codes, API keys or recovery words.',
       '', ...notes, '', 'Error codes:', ...codes,
@@ -64,6 +64,9 @@
     return { message, body };
   }
 
+  // The answer shows as plain text, so the emphasis marks some models add anyway are taken out.
+  const plain = (answer) => answer.replace(/\*\*|__|^#+ /gm, '');
+
   function setRunning(controller) {
     running = controller;
     $('ai-send').disabled = Boolean(controller);
@@ -86,16 +89,16 @@
         onText: (piece) => {
           if (controller.signal.aborted) return;
           streamed += piece;
-          answer.body.textContent = streamed;
+          answer.body.textContent = plain(streamed);
         },
       });
       const final = sdk.finalAnswer(added)?.content;
       if (!final) throw new Error('empty answer');
-      answer.body.textContent = final;
+      answer.body.textContent = plain(final);
       history = [...history, asked, { role: 'assistant', content: final }].slice(-KEPT_MESSAGES);
     } catch (error) {
       if (controller.signal.aborted) {
-        answer.body.textContent = [streamed, text(ui.aiStopped)].filter(Boolean).join('\n\n');
+        answer.body.textContent = [plain(streamed), text(ui.aiStopped)].filter(Boolean).join('\n\n');
       } else {
         const reason = errors.find(({ code }) => code === sdk.failureCodeOf(error));
         answer.body.textContent = text(ui.aiFailed);

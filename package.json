@@ -1,0 +1,13 @@
+{
+  "name": "wasl",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Arabic and English help desk for TensorPass users, built with AI Connect",
+  "scripts": {
+    "test": "node --test tests/*.test.cjs",
+    "build": "esbuild @tensorpass/aiconnect --bundle --minify --platform=browser --format=esm --outfile=vendor/aiconnect.js",
+    "start": "python -m http.server 8080 --bind 127.0.0.1"
+  },
+  "dependencies": { "@tensorpass/aiconnect": "0.1.27" },
+  "devDependencies": { "esbuild": "0.25.12" }
+}
